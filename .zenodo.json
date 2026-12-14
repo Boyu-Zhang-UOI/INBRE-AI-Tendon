@@ -1,8 +1,8 @@
 {
   "title": "TendonTrack: an automated machine-learning pipeline for identification, tracking, and 3D reconstruction of tendon fascicles from micro-CT images",
   "upload_type": "software",
-  "version": "v1.0.3",
-  "description": "<p>TendonTrack is an open-source pipeline that automates fascicle identification, tracking, and 3D reconstruction from contrast-enhanced micro-CT image stacks. A fine-tuned Ultralytics YOLO26 detector localizes fascicles in the first slice, Meta's SAM2 video predictor segments them and propagates instance masks through the stack, and the masks are reconstructed into a point cloud and a Poisson surface mesh (PLY). The release contains the Colab notebook, a headless pipeline script, the trained detector weights, the training recipe (sampling manifest and scripts), the validation suite with its results, and the analysis scripts for fascicle morphometrics, winding, and detector adaptation to an unseen scan.</p>",
+  "version": "v1.1.0",
+  "description": "<p>TendonTrack is an open-source pipeline that automates fascicle identification, tracking, and 3D reconstruction from contrast-enhanced micro-CT image stacks. A fine-tuned Ultralytics YOLO26 detector localizes fascicles on a seed slice (the first slice by default; the boxes can be corrected by hand), Meta's SAM2 video predictor segments them and propagates instance masks through the stack, and the masks are reconstructed into a point cloud and one Poisson surface per fascicle (PLY). An automatic check lists tracks that jump, split, end early, overlap or grow. The release contains the Colab notebook, a headless pipeline script, the trained detector weights, a step-by-step guide and scripts for retraining the detector on a new scan, the training recipe of the released weights (sampling manifest and scripts), the validation suite with its results, and the analysis scripts for the track check, fascicle morphometrics, winding, surfaces of selected fascicles, and detector adaptation to an unseen scan.</p>",
   "creators": [
     {"name": "Karl, Jacob", "affiliation": "University of Idaho"},
     {"name": "McCall, Ian", "affiliation": "University of Idaho"},
