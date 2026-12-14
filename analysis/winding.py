@@ -8,6 +8,10 @@ duplicates. For every remaining pair whose mean separation is 54-810 um, the
 relative angle of the vector joining them is unwrapped along the tendon, and
 the pair with the largest rotation inside a 150-slice window is reported.
 
+All thresholds are in slices, so point clouds made with frameSkip > 1 (one
+processed slice every frameSkip slices) are handled; the slice step is read
+from the point cloud.
+
 Usage:
   python analysis/winding.py <Point3DReconstruction.ply> <out_prefix> [--um-per-slice 9]
 
@@ -45,6 +49,10 @@ with open(args.ply) as f:
                 pass
 P = np.array(pts, dtype=np.float32)
 P[:, 2] /= args.um_per_slice   # z in slice units from here on; x, y stay in um
+_dz = np.diff(np.unique(P[:, 2]))
+STEP = float(np.median(_dz)) if len(_dz) else 1.0   # frameSkip of the run
+W = max(1, int(round(WINDOW / STEP)))                # window length in processed slices
+print(f"slice step {STEP:g} (frameSkip), window {W} processed slices = {W * STEP:g} slices")
 
 tracks = {}
 for b in np.unique(P[:, 3]).astype(int):
@@ -54,18 +62,18 @@ for b in np.unique(P[:, 3]).astype(int):
         xy = Q[Q[:, 2] == z][:, :2]
         if len(xy) >= 5:
             t[round(float(z), 3)] = xy.mean(axis=0)
-    if len(t) <= 100:
+    if len(t) * STEP <= 100:
         continue
     zs_sorted = sorted(t)
     runs, cur = [], [zs_sorted[0]]
     for z0, z1 in zip(zs_sorted, zs_sorted[1:]):
-        if np.linalg.norm(np.asarray(t[z1]) - np.asarray(t[z0])) > JUMP_UM or (z1 - z0) > MAX_GAP_SLICES:
+        if np.linalg.norm(np.asarray(t[z1]) - np.asarray(t[z0])) > JUMP_UM * max(1.0, STEP / 2) or (z1 - z0) > MAX_GAP_SLICES * STEP:
             runs.append(cur)
             cur = []
         cur.append(z1)
     runs.append(cur)
     best = max(runs, key=len)
-    if len(best) > 100:
+    if len(best) * STEP > 100:
         tracks[b] = {z: t[z] for z in best}
 
 ids = sorted(tracks)
@@ -74,7 +82,7 @@ for i in range(len(ids)):
     for j in range(i + 1, len(ids)):
         a, b = tracks[ids[i]], tracks[ids[j]]
         common = sorted(set(a) & set(b))
-        if len(common) < 50:
+        if len(common) * STEP < 50:
             continue
         if np.linalg.norm(np.array([a[z] - b[z] for z in common]), axis=1).mean() < DUPLICATE_UM:
             dup.add(ids[j])
@@ -86,16 +94,16 @@ for i in range(len(ids)):
     for j in range(i + 1, len(ids)):
         a, b = tracks[ids[i]], tracks[ids[j]]
         common = sorted(set(a) & set(b))
-        if len(common) < WINDOW + 10:
+        if len(common) < W + max(1, int(round(10 / STEP))):
             continue
         vec = np.array([a[z] - b[z] for z in common])
         dist = np.linalg.norm(vec, axis=1)
         if dist.mean() < MIN_SEP_UM or dist.mean() > MAX_SEP_UM:
             continue
         ang = np.degrees(np.unwrap(np.arctan2(vec[:, 1], vec[:, 0])))
-        wturn, k0 = max((abs(ang[k + WINDOW] - ang[k]), k) for k in range(len(ang) - WINDOW))
+        wturn, k0 = max((abs(ang[k + W] - ang[k]), k) for k in range(len(ang) - W))
         results.append((wturn, ids[i], ids[j], float(dist.mean()),
-                        common[k0], common[k0 + WINDOW], float(ang[-1] - ang[0])))
+                        common[k0], common[k0 + W], float(ang[-1] - ang[0])))
 results.sort(reverse=True)
 print("top pairs (window turn deg, A, B, mean separation um, first slice, last slice, total turn deg):")
 for r in results[:6]:
