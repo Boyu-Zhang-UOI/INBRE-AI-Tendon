@@ -8,6 +8,7 @@ Scripts behind the downstream analyses in the paper: the check of the tracks, fa
 | `winding.py` | Figure 3B, Section 3 | point cloud | the fascicle pair that rotates most around each other, its angle profile, `<prefix>_best.txt` |
 | `render_winding_pair.py` | Figure 3B | point cloud + `_best.txt` | tube renders of the two centerlines |
 | `track_qc.py` | tracking check | `OUTPUT/track_masks.npz` | flagged tracks: centroid jumps, abrupt area changes, early ends and gaps, split masks, overlapping pairs, slow area growth (see the main README) |
+| `compare_tracing.py` | tracking validation, Section 3, Supplementary Fig. S1 | `OUTPUT/track_masks.npz` + a manual tracing | per traced structure and slice: IoU with its track, identity switches, lost tracks, fragmentations, merges, volume IoU; with `--pair`, the winding of two structures in the tracing and in the tracks |
 | `mesh_fascicles.py` | Figures 1F, 3A | point cloud | the pipeline's surfaces rebuilt with chosen structures left out (same meshing and colours as `Mesh3DReconstruction.ply`) |
 | `loso_train.py` | Figure 5, Section 4 | training set from `../training/sample_prelabel.py` | detector retrained with one scan withheld, plus k of its slices (`--seed` for repeated runs) |
 | `loso_eval.py` | Figure 5, Section 4 | validation slices (see `../validation/`) | per-scan detection metrics |
@@ -27,6 +28,13 @@ python analysis/mesh_fascicles.py RUN/OUTPUT/Point3DReconstruction.ply out/Mesh_
 ```
 
 Figure 3B is `out/tube_side.png`: the whole shared length of the pair, with the axial axis shown at 0.35 of its true length (`--z-display`). Add the window from `_best.txt` (`16 17 100 252`) to show only the fastest-turning stretch. `render_winding_pair.py` needs Open3D with offscreen rendering. Figures 1F and 3A show `out/Mesh_27_fascicles.ply`, the untrimmed surfaces of the 27 confirmed fascicles.
+
+The tracking validation compares the run with the manual tracing of ten structures on every 20th slice, deposited with the example scan (Zenodo):
+
+```bash
+python analysis/compare_tracing.py RUN/OUTPUT/track_masks.npz tracing out/tracing --pair F09,F10
+# id_correct_50: 322 of 342, id_correct_30: 342, id_switches: 0, lost_50: 20, volume IoU 0.77 (0.65-0.84)
+```
 
 Figure 5 retrains the detector with each of the four scans that have test slices withheld in turn, adds back k of its slices, and repeats this with five seeds:
 
