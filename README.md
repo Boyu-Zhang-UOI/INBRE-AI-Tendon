@@ -67,7 +67,7 @@ It prints the flagged tracks and writes `qc/track_events.csv` (one row per flag,
 
 ## Adapting the detector to a new scan
 
-The released detector was trained on rat-tail scans from one micro-CT system. On a scan of a different kind it may miss structures on the seed slice. For a single run, correcting the seed boxes (`SEED_BOXES`) is enough. To process several scans of a new kind, annotate five to ten slices and retrain the detector, following the step-by-step guide in [`training/README.md`](training/README.md). Annotation and retraining are not part of the tracking notebook.
+The released detector was trained on rat tail scans from one micro-CT system. On a scan of a different kind it may miss structures on the seed slice. For a single run, correcting the seed boxes (`SEED_BOXES`) is enough. To process several scans of a new kind, annotate five to ten slices and retrain the detector, following the step-by-step guide in [`training/README.md`](training/README.md). Annotation and retraining are not part of the tracking notebook.
 
 ## Validation
 
