@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23180352.svg)](https://doi.org/10.5281/zenodo.23180352)
 
-**TendonTrack** is an automated machine-learning pipeline for identifying, tracking, and 3D reconstruction of tendon fascicles from micro-CT images of rat tails. (Repository: INBRE-AI-Tendon.)
+**TendonTrack** is a semi-automated machine-learning pipeline for identifying, tracking, and 3D reconstruction of tendon fascicles from micro-CT images of rat tails. (Repository: INBRE-AI-Tendon.)
 
 The pipeline takes a sequence of micro-CT scans as input and produces (1) a video of the scans with the fascicles annotated in color and (2) a 3D reconstruction of the tendon fascicles. Object detection is performed with a custom-trained Ultralytics YOLO26 model, and segmentation/tracking with Meta's SAM2.
 
@@ -16,7 +16,7 @@ The pipeline takes a sequence of micro-CT scans as input and produces (1) a vide
 | `scripts/run_pipeline.py` | Headless port of the pipeline notebook with per-stage timing, for running on a local GPU workstation instead of Colab |
 | `training/` | Step-by-step guide and scripts for retraining the detector on a new scan, and the reproducible recipe of the released weights |
 | `validation/` | Validation suite that produces the reported metrics, plus its results |
-| `analysis/` | Automatic check of the tracks (`track_qc.py`), and the downstream analyses from the paper: fascicle morphometrics, winding, surfaces of selected fascicles, and detector adaptation to an unseen scan |
+| `analysis/` | Automatic check of the tracks (`track_qc.py`), and the downstream analyses from the paper: fascicle morphometrics, winding, surfaces of selected fascicles, comparison with a manual tracing, and detector adaptation to an unseen scan |
 | `LICENSE.txt` | MIT License |
 
 ## Prerequisites
